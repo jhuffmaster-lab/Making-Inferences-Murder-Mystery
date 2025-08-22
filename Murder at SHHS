@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Murder at SHHS</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
+
+        body {
+            font-family: 'Permanent Marker', cursive; /* Changed to a 1950s style font */
+            background-color: #e0e0e0;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+        }
+        .button-style {
+            background-color: #4a4e69;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .button-style:hover {
+            background-color: #6d597a;
+        }
+        .text-area {
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            padding: 2rem;
+            min-height: 550px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+        .section-title {
+            color: #2c2a2e;
+            font-size: 1.75rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 2.5rem;
+            border-radius: 12px;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            text-align: center;
+            position: relative;
+        }
+        .close-button {
+            color: #aaa;
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="p-6 flex justify-center items-start min-h-screen">
+    <div class="container bg-white p-8 rounded-xl shadow-lg border border-gray-200">
+        <h1 class="text-4xl font-extrabold text-center text-indigo-800 mb-6">Murder at SHHS</h1>
+        <!-- Audio for background music - controls attribute removed -->
+        <audio id="background-music" loop autoplay>
+            <source src="https://www.fesliyanstudios.com/musicfiles/mp3/music/The_Unsolved_Mystery.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+        </audio>
+
+        <p class="text-center text-lg mb-8 text-gray-700">
+            Welcome, Detective Ace Harding. It's 1957, and tragedy has struck SHHS. Mr. Jared Huffmaster, the esteemed English professor, was found dead in the auditorium after the senior prom. The police are stumped, and the townsfolk are scared. Your job is to unravel this mystery. Collect clues, interrogate suspects, and make an inference to pinpoint the killer.
+        </p>
+
+        <div id="game-intro" class="text-center mb-8">
+            <img src="https://i.imgur.com/VEkZo0O.jpeg"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x200/4a4e69/ffffff?text=Detective+Fallback';"
+                 alt="1950s Private Detective" class="w-full max-w-sm mx-auto mb-6 rounded-lg shadow-md">
+
+            <div class="text-left bg-gray-50 p-6 rounded-lg shadow-inner mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Making an Inference:</h2>
+                <p class="text-gray-700 mb-4">
+                    To solve this case, you'll need to make a strong **inference**. This means drawing a conclusion based on the evidence you've collected.
+                </p>
+                <ul class="list-disc list-inside text-gray-700 space-y-2">
+                    <li>Look for **patterns** in the clues. Do certain clues point to a specific person or motive?</li>
+                    <li>Consider each suspect's **motive** (why they might have committed the crime) and their **alibi** (where they claim to be when the crime happened).</li>
+                    <li>Connect the **clues** to the **suspects**. Does any evidence contradict a suspect's alibi or strengthen a motive?</li>
+                    <li>The murderer is the person whose motive, statements, and revealed clues best fit the overall picture of the crime.</li>
+                </ul>
+
+                <h2 class="text-2xl font-bold text-gray-800 mt-6 mb-4">How to Play:</h2>
+                <ul class="list-disc list-inside text-gray-700 space-y-2">
+                    <li><strong>Explore Locations:</strong> Visit different areas of SHHS to gather clues. Each location might hold vital information.</li>
+                    <li><strong>Interview Suspects:</strong> Speak with the main suspects to learn their alibis, motives, and any observations they might have.</li>
+                    <li><strong>Consult Case Notes:</strong> All clues and interview statements will be automatically added to your "Case Notes" section. Review them carefully!</li>
+                    <li><strong>Make an Accusation:</strong> Once you've visited all locations and interviewed all suspects, you can accuse who you believe is the murderer. Choose wisely, Detective!</li>
+                </ul>
+            </div>
+
+            <button id="start-game-btn" class="button-style">Start Investigation</button>
+        </div>
+
+        <div id="game-area" class="hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="card">
+                    <h2 class="section-title">Current Scene: <span id="current-location">School Grounds</span></h2>
+                    <img id="location-image" src="" alt="Current Location" class="w-full h-auto mb-4 rounded-lg shadow-md">
+                    <p id="location-description" class="mb-4 text-gray-800">You stand on the manicured lawns of SHHS. The sun glints off the polished chrome of parked cars. Where will you go first?</p>
+                    <div id="location-buttons" class="flex flex-wrap gap-3">
+                        <!-- Location buttons will be injected here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Case Notes</h2>
+                    <div id="notes-display" class="text-area text-sm text-gray-800 space-y-2 overflow-auto max-h-60">
+                        <p><strong>Victim:</strong> Mr. Jared Huffmaster, High School English Professor.</p>
+                        <p><strong>Crime Scene:</strong> SHHS Auditorium.</p>
+                        <p><strong>Initial Observations:</b> Found after prom, cause of death unknown without further investigation.</p>
+                        <p><strong>Suspects of Interest:</strong></p>
+                        <ul id="suspects-list" class="list-disc list-inside ml-4">
+                            <li>Coach "Muscles" Malone</li>
+                            <li>Mildred "Mousy" Perkins</li>
+                            <li>Johnny "The Greaser" Rocket</li>
+                            <li>Principal Sterlingworth</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-8">
+                <h2 class="section-title">Interrogate Suspects</h2>
+                <div id="suspect-buttons" class="flex flex-wrap gap-3">
+                    <!-- Suspect buttons will be injected here -->
+                </div>
+                <p id="interview-feedback" class="mt-4 text-gray-600 italic"></p>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">Make an Accusation</h2>
+                <p class="mb-4 text-gray-800">When you're ready to point the finger, select your killer below.</p>
+                <div id="accusation-buttons" class="flex flex-wrap gap-3">
+                    <!-- Accusation buttons will be injected here -->
+                </div>
+            </div>
+        </div>
+
+        <div id="game-over" class="hidden text-center mt-8">
+            <h2 id="outcome-title" class="text-3xl font-bold text-center mb-4"></h2>
+            <p id="outcome-message" class="text-lg mb-6"></p>
+            <button id="restart-game-btn" class="button-style">Play Again</button>
+        </div>
+    </div>
+
+    <!-- The Modal -->
+    <div id="message-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <img id="modal-image" src="" alt="Character Portrait" class="w-32 h-32 rounded-full mx-auto mb-4 object-cover hidden">
+            <p id="modal-text" class="text-lg text-gray-900"></p>
+            <button id="modal-ok-button" class="button-style mt-6">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // Global game state variables
+        let currentLocation = 'School Grounds';
+        let collectedClues = [];
+        let interviewedSuspects = new Set();
+        let visitedLocations = new Set();
+        let gameActive = false;
+
+        // Game Data (1950s theme)
+        const victim = "Mr. Jared Huffmaster";
+        const murderer = "Principal Sterlingworth"; // Changed the murderer to Principal Sterlingworth
+
+        const locations = {
+            'School Grounds': {
+                description: "You stand on the manicured lawns of SHHS. The sun glints off the polished chrome of parked cars. Where will you go first?",
+                image: "https://i.imgur.com/b7V4kfx.jpeg", // New Imgur image for School Grounds
+                clues: []
+            },
+            'Auditorium': {
+                description: "The scene of the crime. The lingering scent of cheap perfume and stale punch hangs in the air. A stage light is flickering ominously.",
+                image: "https://i.imgur.com/ciUmdGP.jpeg",
+                clues: [
+                    "A torn piece of sheet music, from the school's Glee Club. Mr. Huffmaster was known to appreciate their performances.",
+                    "A shattered compact mirror near the stage, lipstick smudged on the shards.",
+                    "Faint, peculiar almond scent near the punch bowl remnants. Almost imperceptible.",
+                    "A tiny, almost invisible stain on the stage curtain, consistent with a spilled drink.",
+                    "A small, expensive-looking pen, engraved with the initials 'P.S.', found partially hidden under a seat near the body." // New clue implicating P.S.
+                ]
+            },
+            'Coach Malone\'s Office': {
+                description: "The scent of liniment and stale sweat fills the air. Sports equipment is neatly arranged, almost obsessively so.",
+                image: "https://i.imgur.com/RRqK3Aq.jpeg", // New Imgur image for Coach Malone's Office
+                clues: [
+                    "A desk calendar with 'HUFFMASTER' angrily circled, noted with 'missed deadline' for Glee Club practice slots.",
+                    "A meticulously organized file cabinet containing disciplinary records for sports team members.",
+                    "A freshly polished 'Coach of the Year' trophy prominently displayed."
+                ]
+            },
+            'Library': {
+                description: "Quiet and dusty, rows of books stretch to the ceiling. The air is thick with the smell of old paper.",
+                image: "https://i.imgur.com/CR3cKiH.jpeg", // New Imgur image for Library
+                clues: [
+                    "A copy of 'The Art of Arsenic: A Primer on Discreet Dispatches' found hastily put back on a shelf, with a bookmark made from a torn piece of a school budget report.", // Adjusted clue
+                    "A note found tucked into a classic literature book, reading 'Meet me at the auditorium after prom - J.H.' It appears to be from Mr. Huffmaster." // Generic clue, not incriminating
+                ]
+            },
+            'Johnny Rocket\'s Locker': {
+                description: "A metal locker plastered with band posters and pictures of hot rods. A faint smell of cigarettes and hair pomade.",
+                image: "https://i.imgur.com/hNg6W7p.jpeg", // New Imgur image for Johnny Rocket's Locker
+                clues: [
+                    "A crumpled essay with a failing grade, signed by 'J. Huffmaster', expressing anger about the mark and threatening to 'make him pay'.",
+                    "A packet of 'Grease Lightning' hair pomade, the same brand known to be popular with Johnny."
+                ]
+            },
+            'Principal Sterlingworth\'s Office': {
+                description: "A spacious office with dark wood paneling and framed diplomas. A heavy, somber atmosphere.",
+                image: "https://i.imgur.com/YYO9ABd.jpeg", // New Imgur image for Principal Sterlingworth's Office
+                clues: [
+                    "Shredded documents found in the wastebasket, too fine to piece together, but with fragments of financial terms visible.", // Adjusted clue
+                    "A recent bank statement showing a large, unexplained withdrawal from a school's discretionary fund.", // Adjusted clue
+                    "A hidden safe behind a painting, slightly ajar, with papers scattered around it.",
+                    "A partially burnt ledger page in the fireplace, showing large unaccounted sums from school accounts." // New clue implicating P.S.
+                ]
+            },
+            'Soda Shop': {
+                description: "The local hangout spot. The juke box plays a rock 'n' roll tune, and the smell of milkshakes and fries permeates the air.",
+                image: "https://i.imgur.com/D8372Kj.jpeg", // New Imgur image for Soda Shop
+                clues: [
+                    "The waitress, Peggy, recalls hearing Johnny Rocket loudly complain about Mr. Huffmaster's grading in English class, saying 'He's going to regret this'.",
+                    "A half-eaten cherry pie and an empty 'Coco-Fizz' bottle on a table, forgotten."
+                ]
+            }
+        };
+
+        const suspects = {
+            'Coach Malone': {
+                motive: "Mr. Huffmaster's Glee Club schedule often conflicted with Malone's gym time, leading to heated but non-violent arguments about school resource allocation.",
+                alibi: "Was supervising the post-prom cleanup in the gym until well after the murder time, with several faculty members as witnesses.",
+                portrait: "https://i.imgur.com/MRlcZ0H.jpeg",
+                statements: [
+                    "\"Huffmaster was always a stickler for rules, and his Glee Club always hogged the auditorium, messing with my team's practice schedule. We had our disagreements, but that's all it was.\"",
+                    "\"I was in the gym, making sure the cheerleading squad packed up their pompoms. Didn't see a soul near the auditorium after midnight, and I was with staff the whole time.\"",
+                    "\"Sure, we had words, but it was just professional frustration. Never anything to warrant... this. He just didn't understand team sports.\""
+                ],
+                clues_revealed: [
+                    "Coach Malone was known for his short temper, especially when it came to school rules and facility use, but he has multiple witnesses for his alibi.",
+                    "His frustration with Mr. Huffmaster seemed genuine but limited to scheduling conflicts."
+                ]
+            },
+            'Mildred Perkins': {
+                motive: "Mr. Huffmaster had rejected Mildred's scholarship essay, which was her last hope for college. While heartbroken, her character doesn't suggest violence.",
+                alibi: "Claimed to be in the library studying for a different scholarship, having left the dance early due to disappointment.",
+                portrait: "https://i.imgur.com/Ldd2oGF.jpeg",
+                statements: [
+                    "\"Mr. Huffmaster's rejection of my essay was devastating. It felt like my future was over. But... I wouldn't hurt anyone. I was just so sad.\"",
+                    "\"I was in the library, trying to pull myself together and find other options. I left the prom before it even officially ended, around 11 PM.\"",
+                    "\"It's terrible, what happened. He was harsh, but I truly believe he thought he was doing what was right for my writing. I just don't understand.\""
+                ],
+                clues_revealed: [
+                    "Mildred seemed genuinely distraught about the scholarship rejection, but her emotional state seemed to be one of despair, not rage.",
+                    "Her alibi for the library is unconfirmed, but there's no direct evidence linking her to the auditorium or a weapon."
+                ]
+            },
+            'Johnny Rocket': {
+                motive: "Mr. Huffmaster had given Johnny a failing grade in English, which threatened his graduation. Johnny expressed extreme anger publicly.",
+                alibi: "Was cruising with his gang on the other side of town, celebrating their last night of school.",
+                portrait: "https://i.imgur.com/5Y25zVe.jpeg",
+                statements: [
+                    "\"That old Huffmaster, he tried to ruin my life! Failed me on my English paper, said I was a no-good greaser. I told him he'd regret it!\"",
+                    "\"Me and the guys were out cruisin' in my '57 Chevy, miles from here. We were loud, too, everyone heard us. I got witnesses!\"",
+                    "\"Yeah, I was mad. Real mad. But I don't go around killing teachers. That's for squares, not for Johnny Rocket!\"",
+                ],
+                clues_revealed: [
+                    "Johnny has a history of aggressive behavior and boastful threats when frustrated, but his gang members confirm his alibi.",
+                    "His anger seems more like hotheaded teen angst than premeditated murder intent."
+                ]
+            },
+            'Principal Sterlingworth': {
+                motive: "Mr. Huffmaster discovered Principal Sterlingworth's extensive embezzlement of school funds and was planning to expose him. This would ruin Sterlingworth's reputation and career.",
+                alibi: "Claimed to be hosting a faculty meeting until late, then went straight home. However, no other faculty members confirm the meeting went that late, and some say it ended much earlier.", // Adjusted alibi details
+                portrait: "https://i.imgur.com/1NblICH.jpeg",
+                statements: [
+                    "\"A tragic loss for SHHS. Mr. Huffmaster was a dedicated educator, always deeply interested in the *inner workings* of the school. A very… inquisitive man.\"", // Hints at motive
+                    "\"I was engaged in a very important faculty meeting regarding budget allocations until almost midnight. Then I went directly home. My alibi is absolutely unimpeachable.\"", // Insists on alibi, sounds a bit too defensive
+                    "\"The school's finances are, of course, in perfect order. Any whispers of impropriety are baseless and utterly malicious. Mr. Huffmaster was simply... prone to over-scrutiny.\"" // Strong denial, slight accusation of victim
+                ],
+                clues_revealed: [
+                    "Principal Sterlingworth seemed unusually flustered when asked about school funds, quickly changing the subject or becoming defensive.",
+                    "Multiple faculty members interviewed stated the 'late' meeting ended much earlier than the Principal claimed, creating a gap in his alibi.",
+                    "The principal's eyes occasionally darted towards his shredder during the interview, and he subtly attempted to conceal a stain on his desk calendar that resembled ink from the victim's favorite pen." // New, subtle observation
+                ]
+            }
+        };
+
+        // UI Elements
+        const startGameBtn = document.getElementById('start-game-btn');
+        const gameIntro = document.getElementById('game-intro');
+        const gameArea = document.getElementById('game-area');
+        const currentLocationSpan = document.getElementById('current-location');
+        const locationImage = document.getElementById('location-image');
+        const locationDescription = document.getElementById('location-description');
+        const locationButtonsDiv = document.getElementById('location-buttons');
+        const notesDisplay = document.getElementById('notes-display');
+        const suspectButtonsDiv = document.getElementById('suspect-buttons');
+        const interviewFeedback = document.getElementById('interview-feedback');
+        const accusationButtonsDiv = document.getElementById('accusation-buttons');
+        const gameOverDiv = document.getElementById('game-over');
+        const outcomeTitle = document.getElementById('outcome-title');
+        const outcomeMessage = document.getElementById('outcome-message');
+        const restartGameBtn = document.getElementById('restart-game-btn');
+        const backgroundMusic = document.getElementById('background-music');
+
+        // Modal elements
+        const messageModal = document.getElementById('message-modal');
+        const modalText = document.getElementById('modal-text');
+        const modalImage = document.getElementById('modal-image');
+        const closeModalBtn = document.querySelector('.close-button');
+        const modalOkButton = document.getElementById('modal-ok-button');
+
+        // Total counts for requirements
+        const totalLocations = Object.keys(locations).length;
+        const totalSuspects = Object.keys(suspects).length;
+
+
+        // Function to show custom modal messages
+        function showModal(message, imageUrl = null) {
+            modalText.textContent = message;
+            if (imageUrl) {
+                modalImage.src = imageUrl;
+                modalImage.classList.remove('hidden');
+            } else {
+                modalImage.classList.add('hidden');
+                modalImage.src = ''; // Clear source when not in use
+            }
+            messageModal.style.display = 'flex';
+        }
+
+        // Close modal event listeners
+        closeModalBtn.onclick = function() {
+            messageModal.style.display = 'none';
+            modalImage.classList.add('hidden'); // Ensure hidden on close
+        }
+        modalOkButton.onclick = function() {
+            messageModal.style.display = 'none';
+            modalImage.classList.add('hidden'); // Ensure hidden on close
+        }
+        window.onclick = function(event) {
+            if (event.target == messageModal) {
+                messageModal.style.display = 'none';
+                modalImage.classList.add('hidden'); // Ensure hidden on close
+            }
+        }
+
+        // --- Game Logic Functions ---
+
+        /**
+         * Initializes the game, hides the intro, and displays the main game area.
+         */
+        function startGame() {
+            gameActive = true;
+            gameIntro.classList.add('hidden');
+            gameArea.classList.remove('hidden');
+            collectedClues = [
+                `<p><strong>Victim:</strong> ${victim}, High School English Professor.</p>`,
+                "<p><strong>Crime Scene:</strong> SHHS Auditorium.</p>",
+                "<p><strong>Initial Observations:</strong> Found after prom, cause of death unknown without further investigation.</p>"
+            ];
+            collectedClues.push("<p><strong>Suspects of Interest:</strong></p>");
+            collectedClues.push(`<ul id="suspects-list" class="list-disc list-inside ml-4">
+                                    <li>Coach "Muscles" Malone</li>
+                                    <li>Mildred "Mousy" Perkins</li>
+                                    <li>Johnny "The Greaser" Rocket</li>
+                                    <li>Principal Sterlingworth</li>
+                                </ul>`);
+
+            interviewedSuspects = new Set();
+            visitedLocations = new Set();
+            currentLocation = 'School Grounds'; // Start at the school grounds
+            updateUI();
+
+            // Play music automatically when the game starts
+            backgroundMusic.volume = 0.3; // Set a default volume
+            backgroundMusic.play();
+        }
+
+        /**
+         * Updates the main game UI: location display, notes, and interactive buttons.
+         */
+        function updateUI() {
+            // Update location display and image
+            currentLocationSpan.textContent = currentLocation;
+            locationDescription.textContent = locations[currentLocation].description;
+            if (locations[currentLocation].image) { // Only set src if image exists
+                locationImage.src = locations[currentLocation].image;
+                locationImage.classList.remove('hidden'); // Show image if available
+                locationImage.onerror = function() { // Add onerror for fallback
+                    this.onerror=null;
+                    this.src='https://placehold.co/400x200/cccccc/333333?text=' + encodeURIComponent(currentLocation + ' Fallback');
+                };
+            } else {
+                locationImage.classList.add('hidden'); // Hide image if not available
+                locationImage.src = ''; // Clear source
+            }
+            locationImage.alt = currentLocation; // Update image alt text
+
+            // Update notes display
+            notesDisplay.innerHTML = collectedClues.join('');
+            notesDisplay.scrollTop = notesDisplay.scrollHeight;
+
+            // Generate location buttons
+            locationButtonsDiv.innerHTML = '';
+            Object.keys(locations).forEach(loc => {
+                const button = document.createElement('button');
+                let buttonText = `Go to ${loc}`;
+                if (visitedLocations.has(loc)) {
+                    buttonText += ' ✅'; // Add checkmark if visited
+                }
+                button.textContent = buttonText;
+                button.className = 'button-style';
+                button.onclick = () => visitLocation(loc);
+                locationButtonsDiv.appendChild(button);
+            });
+
+            // Generate suspect buttons
+            suspectButtonsDiv.innerHTML = '';
+            Object.keys(suspects).forEach(suspectName => {
+                const button = document.createElement('button');
+                let buttonText = `Interview ${suspectName}`;
+                if (interviewedSuspects.has(suspectName)) {
+                    buttonText += ' ✅'; // Add checkmark if interviewed
+                    button.disabled = true;
+                    button.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+                button.textContent = buttonText;
+                button.className = 'button-style';
+                button.onclick = () => interviewSuspect(suspectName);
+                suspectButtonsDiv.appendChild(button);
+            });
+            interviewFeedback.textContent = "";
+
+            // Generate accusation buttons
+            accusationButtonsDiv.innerHTML = '';
+            Object.keys(suspects).forEach(suspectName => {
+                const button = document.createElement('button');
+                button.textContent = `Accuse ${suspectName}`;
+                button.className = 'button-style bg-red-700 hover:bg-red-800';
+                button.onclick = () => accuse(suspectName);
+                accusationButtonsDiv.appendChild(button);
+            });
+        }
+
+        /**
+         * Handles visiting a new location, adds clues to notes.
+         * @param {string} locName The name of the location to visit.
+         */
+        function visitLocation(locName) {
+            currentLocation = locName;
+            visitedLocations.add(locName);
+
+            const newClues = locations[locName].clues;
+            if (newClues.length > 0) {
+                showModal(`You found new clues at the ${locName}! Check your case notes.`, locations[locName].image);
+                newClues.forEach(clue => {
+                    if (!collectedClues.includes(`<p>${clue}</p>`)) {
+                        collectedClues.push(`<p><strong>Clue (${locName}):</strong> ${clue}</p>`);
+                    }
+                });
+            } else {
+                showModal(`You search the ${locName} thoroughly, but find no new clues.`, locations[locName].image);
+            }
+            updateUI();
+        }
+
+        /**
+         * Handles interviewing a suspect, adds statements and revealed clues to notes.
+         * @param {string} suspectName The name of the suspect to interview.
+         */
+        function interviewSuspect(suspectName) {
+            if (interviewedSuspects.has(suspectName)) {
+                showModal(`${suspectName} has already been interviewed.`, suspects[suspectName].portrait);
+                return;
+            }
+
+            interviewedSuspects.add(suspectName);
+            const suspectData = suspects[suspectName];
+            let interviewText = `You interviewed ${suspectName}. Their statements and your observations have been added to your notes.`;
+            collectedClues.push(`<p><strong>Interview with ${suspectName}:</strong></p><ul>`);
+            suspectData.statements.forEach(stmt => {
+                collectedClues.push(`<li>"${stmt}"</li>`);
+            });
+            collectedClues.push(`</ul>`);
+
+            if (suspectData.clues_revealed.length > 0) {
+                suspectData.clues_revealed.forEach(clue => {
+                    collectedClues.push(`<p><strong>Observation (${suspectName}):</strong> ${clue}</p>`);
+                });
+            }
+            showModal(interviewText, suspectData.portrait);
+            updateUI();
+        }
+
+        /**
+         * Handles the accusation, checks if the player chose the correct murderer.
+         * Requires all locations visited and all suspects interviewed.
+         * @param {string} accusedName The name of the suspect being accused.
+         */
+        function accuse(accusedName) {
+            if (visitedLocations.size < totalLocations || interviewedSuspects.size < totalSuspects) {
+                let missingInfo = [];
+                if (visitedLocations.size < totalLocations) {
+                    missingInfo.push(`all locations (${visitedLocations.size}/${totalLocations})`);
+                }
+                if (interviewedSuspects.size < totalSuspects) {
+                    missingInfo.push(`all suspects (${interviewedSuspects.size}/${totalSuspects})`);
+                }
+                showModal(`You must investigate ${missingInfo.join(' and ')} before making an accusation!`);
+                return;
+            }
+
+            gameActive = false;
+            gameArea.classList.add('hidden');
+            gameOverDiv.classList.remove('hidden');
+
+            if (accusedName === murderer) {
+                outcomeTitle.textContent = "CASE SOLVED!";
+                outcomeTitle.classList.add('text-green-700');
+                outcomeMessage.innerHTML = `
+                    <p>You've done it, Detective! You correctly identified <strong>${murderer}</strong> as the killer of ${victim}.</p>
+                    <p class="mt-2">Your meticulous collection of clues, such as the 'P.S.' engraved pen at the crime scene, the suspicious bank statements, and the shredded budget reports, led you to the truth. Justice is served!</p>
+                `;
+            } else {
+                outcomeTitle.textContent = "WRONG ACCUSATION!";
+                outcomeTitle.classList.add('text-red-700');
+                outcomeMessage.innerHTML = `
+                    <p>You accused <strong>${accusedName}</strong>, but they are not the murderer. The real killer has escaped justice, for now.</p>
+                    <p class="mt-2">Perhaps you missed a crucial detail, or misread a clue. The streets of SHHS aren't safe until the true culprit is found.</p>
+                `;
+            }
+        }
+
+        /**
+         * Resets the game to its initial state.
+         */
+        function restartGame() {
+            gameActive = false;
+            gameIntro.classList.remove('hidden');
+            gameArea.classList.add('hidden');
+            gameOverDiv.classList.add('hidden');
+            outcomeTitle.classList.remove('text-green-700', 'text-red-700');
+            collectedClues = [];
+            interviewedSuspects = new Set();
+            visitedLocations = new Set();
+            notesDisplay.innerHTML = '';
+            updateUI();
+
+            // Pause music on restart
+            backgroundMusic.pause();
+            backgroundMusic.currentTime = 0; // Reset playback to the beginning
+        }
+
+        // --- Event Listeners ---
+        startGameBtn.addEventListener('click', startGame);
+        restartGameBtn.addEventListener('click', restartGame);
+
+        // Initial UI setup
+        updateUI();
+    </script>
+</body>
+</html>
